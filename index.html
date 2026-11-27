@@ -59,7 +59,7 @@
   .flash svg{width:28px;height:28px}
   .flash.go{animation:fl .5s ease-out}
   @keyframes fl{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.25)}}
-  .meta{margin:10px 2px 0;min-height:40px}
+  .meta{margin:12px 2px 2px;min-height:40px}
   .meta .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .meta .a{color:var(--muted);font-size:12.5px}
 
@@ -72,15 +72,24 @@
   .round{width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;color:#fff}
   .tog.on{border-color:var(--accent);color:var(--accent)}
 
-  .tl{position:relative;height:54px;margin:12px 8px 4px;touch-action:none;user-select:none;cursor:pointer}
-  .tl .track{position:absolute;left:0;right:0;top:22px;height:10px;border-radius:5px;background:var(--bg2);border:1px solid var(--line)}
-  .tl .range{position:absolute;top:22px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--start),var(--end));opacity:.85}
-  .tl .head{position:absolute;top:12px;width:2px;height:30px;background:var(--text);border-radius:1px;transform:translateX(-1px);pointer-events:none}
-  .tl .h{position:absolute;top:8px;width:20px;height:38px;margin-left:-10px;cursor:ew-resize;display:grid;place-items:center}
-  .tl .h::before{content:"";width:6px;height:30px;border-radius:3px;background:var(--c)}
-  .tl .h i{position:absolute;top:-8px;font:700 10px var(--mono);font-style:normal;color:#000;background:var(--c);border-radius:4px;padding:0 4px}
+  .tl{position:relative;height:40px;margin:22px 10px 6px;touch-action:none;user-select:none;cursor:pointer}
+  .tl .rail{position:absolute;left:0;right:0;top:50%;height:5px;margin-top:-2.5px;border-radius:3px;overflow:hidden;
+    background:color-mix(in srgb,var(--text) 16%,transparent);transition:height .12s,margin-top .12s}
+  .tl:hover .rail,.tl.drag .rail{height:9px;margin-top:-4.5px}
+  .tl .rail i{position:absolute;left:0;top:0;bottom:0;width:0}
+  .tl .buf{background:color-mix(in srgb,var(--text) 24%,transparent)}
+  .tl .hov{background:color-mix(in srgb,var(--text) 20%,transparent)}
+  .tl .played{background:var(--accent)}
+  .tl .range{position:absolute;top:2px;bottom:2px;border-radius:8px;pointer-events:none;
+    background:color-mix(in srgb,var(--start) 15%,transparent);border:1px solid color-mix(in srgb,var(--start) 50%,transparent)}
+  .tl .head{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);transform:scale(.8);transition:transform .12s;pointer-events:none;z-index:1}
+  .tl:hover .head,.tl.drag .head{transform:scale(1.2)}
+  .tl .h{position:absolute;top:0;width:18px;height:40px;margin-left:-9px;cursor:ew-resize;display:grid;place-items:center;z-index:2}
+  .tl .h::before{content:"";width:4px;height:100%;border-radius:2px;background:var(--c)}
+  .tl .h i{position:absolute;top:-16px;font:700 10px var(--mono);font-style:normal;color:#000;background:var(--c);border-radius:4px;padding:0 5px}
   .tl .hs{--c:var(--start)} .tl .he{--c:var(--end)}
-  .tl .tip{position:absolute;top:-6px;transform:translateX(-50%);font:11px var(--mono);background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;pointer-events:none;opacity:0}
+  .tl .tip{position:absolute;top:-34px;transform:translateX(-50%);font:600 12px var(--mono);background:#000d;color:#fff;border-radius:6px;padding:2px 8px;pointer-events:none;opacity:0;transition:opacity .1s;z-index:3}
   .tl:hover .tip{opacity:1}
   .tl.off{opacity:.4;pointer-events:none}
 
@@ -161,8 +170,13 @@
           <div class="flash" id="flash"></div>
           <div class="empty" id="empty"><div><b>Wklej link do filmu</b>Skopiuj link na YouTube — program wykryje go po przełączeniu okna.<br>Potem naciśnij <kbd>J</kbd> i <kbd>K</kbd>, żeby zaznaczyć fragment.</div></div>
         </div>
-        <div class="meta"><div class="t" id="mTitle"></div><div class="a" id="mAuthor"></div></div>
 
+        <div class="tl off" id="tl">
+          <div class="range hidden" id="range"></div>
+          <div class="rail"><i class="buf" id="buf"></i><i class="hov" id="hov"></i><i class="played" id="played"></i></div>
+          <div class="head" id="head"></div><div class="tip" id="tip"></div>
+          <div class="h hs hidden" id="hs"><i>J</i></div><div class="h he hidden" id="he"><i>K</i></div>
+        </div>
         <div class="ctrls">
           <button class="round" id="play" aria-label="Odtwarzaj / pauza"></button>
           <div class="time"><b id="tNow">0:00.0</b> / <span id="tDur">–</span></div>
@@ -172,12 +186,8 @@
           <button class="ghost tog" id="native" title="Steruj odtwarzaczem YouTube bezpośrednio (np. pominięcie reklamy)">YT</button>
         </div>
 
-        <div class="tl off" id="tl">
-          <div class="track"></div><div class="range hidden" id="range"></div>
-          <div class="head" id="head"></div><div class="tip" id="tip"></div>
-          <div class="h hs hidden" id="hs"><i>J</i></div><div class="h he hidden" id="he"><i>K</i></div>
-        </div>
 
+        <div class="meta"><div class="t" id="mTitle"></div><div class="a" id="mAuthor"></div></div>
         <div class="marks">
           <div class="mk s" id="mkS"><div class="h3"><span>Początek</span><kbd>J</kbd></div><input type="text" id="ms" placeholder="od początku" autocomplete="off"></div>
           <div class="len"><div><b id="len">cały film</b><span id="lenSub"></span></div></div>
@@ -215,7 +225,7 @@
   <footer>
     <span><kbd>J</kbd> początek</span><span><kbd>K</kbd> koniec</span><span><kbd>Spacja</kbd> odtwarzaj</span>
     <span><kbd>←</kbd><kbd>→</kbd> ±5 s (<kbd>Shift</kbd> ±1 s)</span><span><kbd>,</kbd><kbd>.</kbd> ±0,1 s</span>
-    <span><kbd>Home</kbd>/<kbd>End</kbd> skocz do znaczników</span><span><kbd>P</kbd> odsłuch</span><span><kbd>L</kbd> pętla</span><span><kbd>Enter</kbd> pobierz</span>
+    <span><kbd>Home</kbd>/<kbd>End</kbd> skocz do znaczników</span><span><kbd>0</kbd>–<kbd>9</kbd> skok do %</span><span><kbd>↑</kbd><kbd>↓</kbd> głośność</span><span><kbd>P</kbd> odsłuch</span><span><kbd>L</kbd> pętla</span><span><kbd>Enter</kbd> pobierz</span>
   </footer>
 </div>
 <div id="toast"></div>
@@ -239,7 +249,7 @@ let cur = null;            // {yt,id,url,title,author,thumb}
 let player = null, ready = false, embedOK = true, native = false;
 let dur = 0, now = 0, playing = false;
 let mStart = null, mEnd = null;
-let previewing = false, guardUntil = 0;
+let previewing = false, guardUntil = 0, pending = null;
 let saveT;
 const savePrefs = () => { clearTimeout(saveT); saveT = setTimeout(() => api("/api/prefs", prefs).catch(() => {}), 400); };
 
@@ -318,14 +328,14 @@ async function loadVideo(str, opt = {}) {
   const p = parseYT(str), play = opt.play !== false;
   if (!p) {
     cur = {yt: false, url: str, title: "", author: "", thumb: ""};
-    mStart = mEnd = null; dur = 0; now = 0; embedOK = false; previewing = false; playing = false;
+    mStart = mEnd = null; dur = 0; now = 0; embedOK = false; previewing = false; playing = false; pending = null;
     if (player && ready) player.stopVideo();
     renderStage("To nie jest link do YouTube – można go pobrać, ale czasy wpisz ręcznie."); renderAll(); return;
   }
   if (cur && cur.id === p.id) { if (p.t) seekTo(p.t); return; }
   const url = "https://www.youtube.com/watch?v=" + p.id;
   cur = {yt: true, id: p.id, url, title: "", author: "", thumb: "https://i.ytimg.com/vi/" + p.id + "/hqdefault.jpg"};
-  mStart = mEnd = null; dur = 0; now = 0; embedOK = true; previewing = false; playing = false;
+  mStart = mEnd = null; dur = 0; now = 0; embedOK = true; previewing = false; playing = false; pending = null;
   $("url").value = url; renderStage(); renderAll();
   jget("/api/info?url=" + encodeURIComponent(url)).then(i => {
     if (cur && cur.id === p.id && i.title) { cur.title = i.title; cur.author = i.author || ""; if (i.thumb) cur.thumb = i.thumb; renderMeta(); }
@@ -336,7 +346,12 @@ async function loadVideo(str, opt = {}) {
   else if (ready) (play ? player.loadVideoById : player.cueVideoById).call(player, {videoId: p.id, startSeconds: p.t});
 }
 const canPlay = () => player && ready && cur && cur.yt && embedOK;
-function seekTo(sec, fast) { if (!canPlay()) return; sec = clamp(sec, 0, dur || 1e9); player.seekTo(sec, !fast); now = sec; guardUntil = performance.now() + 400; }
+function seekTo(sec) {
+  if (!canPlay()) return;
+  sec = clamp(sec, 0, dur || 1e9); now = sec;
+  pending = {t: sec, until: performance.now() + 1500};   // trzymaj znacznik na celu, aż odtwarzacz dojedzie
+  guardUntil = performance.now() + 400; player.seekTo(sec, true);
+}
 function togglePlay() {
   if (!canPlay()) return toast("Najpierw wczytaj film z YouTube.", "err");
   previewing = false; playing ? player.pauseVideo() : player.playVideo();
@@ -348,14 +363,18 @@ function preview() {
 }
 function loopFrame() {
   if (canPlay()) {
-    now = player.getCurrentTime() || 0;
-    const d = player.getDuration() || 0;
+    const pt = player.getCurrentTime() || 0, d = player.getDuration() || 0;
     if (d && d !== dur) { dur = d; renderAll(); }
+    if (!scrub) {
+      if (pending && performance.now() < pending.until && Math.abs(pt - pending.t) > 0.6) now = pending.t;
+      else { pending = null; now = pt; }
+    }
     if (previewing && mEnd != null && now >= mEnd - 0.03 && performance.now() > guardUntil) {
       if (prefs.loop) seekTo(mStart ?? 0); else { player.pauseVideo(); previewing = false; seekTo(mEnd); }
     }
-    $("tNow").textContent = fmtT(now);
-    $("head").style.left = dur ? now / dur * 100 + "%" : "0";
+    const pc = pctOf(now);
+    $("tNow").textContent = fmtT(now); $("head").style.left = pc; $("played").style.width = pc;
+    $("buf").style.width = (player.getVideoLoadedFraction() || 0) * 100 + "%";
   }
   requestAnimationFrame(loopFrame);
 }
@@ -398,7 +417,7 @@ function renderMeta() {
 }
 function renderMarkers() {
   $("ms").value = mStart == null ? "" : fmtT(mStart); $("me").value = mEnd == null ? "" : fmtT(mEnd);
-  const pos = t => dur ? clamp(t / dur * 100, 0, 100) + "%" : "0";
+  const pos = pctOf;
   $("hs").classList.toggle("hidden", mStart == null || !dur); $("he").classList.toggle("hidden", mEnd == null || !dur);
   $("hs").style.left = pos(mStart ?? 0); $("he").style.left = pos(mEnd ?? 0);
   const rg = $("range"), a = mStart ?? 0, b = mEnd ?? dur;
@@ -424,27 +443,50 @@ function renderAll() {
   renderMeta(); renderMarkers();
 }
 
-// ---------- oś czasu ----------
+// ---------- pasek czasu (jak na YouTube) ----------
+// Klik = skok, przeciąganie = przewijanie (film się zatrzymuje i wznawia po puszczeniu),
+// uchwyty J/K przeciągane myszą, kółko myszy = ±5 s, cyfry 0–9 = skok do 0–90 %.
 const tl = $("tl");
+const pctOf = t => dur ? clamp(t / dur * 100, 0, 100) + "%" : "0";
 const tAt = x => { const r = tl.getBoundingClientRect(); return r1(clamp((x - r.left) / r.width, 0, 1) * dur); };
-let drag = null;
-tl.addEventListener("pointerdown", e => {
-  if (!dur) return;
-  const h = e.target.closest(".h");
-  drag = h ? (h.id === "hs" ? "s" : "e") : "seek";
-  tl.setPointerCapture(e.pointerId); onDrag(e);
-});
-tl.addEventListener("pointermove", e => {
-  const r = tl.getBoundingClientRect(), tip = $("tip");
-  tip.style.left = clamp(e.clientX - r.left, 20, r.width - 20) + "px"; tip.textContent = dur ? fmtT(tAt(e.clientX)) : "";
-  if (drag) onDrag(e);
-});
-tl.addEventListener("pointerup", () => { if (drag && drag !== "seek" && canPlay()) player.seekTo(drag === "s" ? mStart : mEnd, true); drag = null; });
-function onDrag(e) {
+let scrub = null, scrubT = 0;
+function onScrub(e) {
   const t = tAt(e.clientX);
-  if (drag === "seek") seekTo(t, true);
-  else if (drag === "s") { mStart = mEnd != null ? Math.min(t, r1(mEnd - 0.1)) : t; renderMarkers(); if (canPlay()) player.seekTo(mStart, false); }
-  else if (drag === "e") { mEnd = mStart != null ? Math.max(t, r1(mStart + 0.1)) : t; renderMarkers(); if (canPlay()) player.seekTo(mEnd, false); }
+  if (scrub.kind === "s") { mStart = mEnd != null ? Math.min(t, r1(mEnd - 0.1)) : t; scrubT = mStart; renderMarkers(); }
+  else if (scrub.kind === "e") { mEnd = mStart != null ? Math.max(t, r1(mStart + 0.1)) : t; scrubT = mEnd; renderMarkers(); }
+  else scrubT = t;
+  now = scrubT;                                                    // znacznik idzie za kursorem, nie za odtwarzaczem
+  const n = performance.now();
+  if (n - scrub.last > 120) { scrub.last = n; player.seekTo(scrubT, false); }   // podgląd klatki (ograniczony do ~8/s)
+}
+tl.addEventListener("pointerdown", e => {
+  if (!dur || e.button !== 0 || !canPlay()) return;
+  const h = e.target.closest(".h");
+  scrub = {kind: h ? (h.id === "hs" ? "s" : "e") : "seek", was: playing, last: 0};
+  previewing = false; if (playing) player.pauseVideo();
+  tl.setPointerCapture(e.pointerId); tl.classList.add("drag"); onScrub(e);
+});
+function endScrub() {
+  if (!scrub) return;
+  const was = scrub.was; scrub = null; tl.classList.remove("drag");
+  seekTo(scrubT); if (was) player.playVideo();
+}
+tl.addEventListener("pointerup", endScrub);
+tl.addEventListener("pointercancel", endScrub);
+tl.addEventListener("pointermove", e => {
+  const r = tl.getBoundingClientRect(), t = tAt(e.clientX);
+  $("tip").style.left = clamp(e.clientX - r.left, 26, r.width - 26) + "px"; $("tip").textContent = dur ? fmtT(t) : "";
+  $("hov").style.width = pctOf(t);
+  if (scrub) onScrub(e);
+});
+tl.addEventListener("pointerleave", () => { $("hov").style.width = "0"; });
+tl.addEventListener("wheel", e => {
+  if (!canPlay()) return; e.preventDefault();
+  seekTo(now + (e.deltaY > 0 ? 1 : -1) * (e.shiftKey ? 1 : 5));
+}, {passive: false});
+function setVol(v) {
+  prefs.vol = clamp(Math.round(v), 0, 100); $("vol").value = prefs.vol; if (canPlay()) player.setVolume(prefs.vol); savePrefs();
+  toast("Głośność " + prefs.vol + "%");
 }
 
 // ---------- skróty ----------
@@ -454,13 +496,16 @@ document.addEventListener("keydown", e => {
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;          // pisanie w polach
   if (tag === "BUTTON" && (e.code === "Space" || e.code === "Enter")) return;       // natywna obsługa przycisków
   const step = e.shiftKey ? 1 : 5;
+  const dm = e.code.match(/^(?:Digit|Numpad)(\d)$/);
+  if (dm) { e.preventDefault(); if (dur) seekTo(dur * dm[1] / 10); return; }
   const repeatable = e.code.startsWith("Arrow") || e.code === "Comma" || e.code === "Period";
   const act = {
     KeyJ: markStart, KeyK: markEnd, Space: togglePlay, KeyP: preview, Escape: clearMarks, Enter: enqueue,
     KeyL: () => { prefs.loop = !prefs.loop; renderPrefs(); savePrefs(); if (prefs.loop && !previewing) preview(); },
     ArrowLeft: () => seekTo(now - step), ArrowRight: () => seekTo(now + step),
     Comma: () => seekTo(now - 0.1), Period: () => seekTo(now + 0.1),
-    Home: () => seekTo(mStart ?? 0), End: () => seekTo(mEnd ?? dur)
+    Home: () => seekTo(mStart ?? 0), End: () => seekTo(mEnd ?? dur),
+    ArrowUp: () => setVol(prefs.vol + 5), ArrowDown: () => setVol(prefs.vol - 5)
   }[e.code];
   if (act) { e.preventDefault(); if (!e.repeat || repeatable) act(); }
 });
